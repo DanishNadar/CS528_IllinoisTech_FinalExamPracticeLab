@@ -24,7 +24,7 @@ function GradingRules() {
 export function ExamSetup({ examId }: { examId: string }) {
   const exam = examById(examId);
   const { sessions } = useStore();
-  const [mode, setMode] = useState<Mode>('exam');
+  const [mode, setMode] = useState<Mode>(exam?.kind === 'slides' ? 'practice' : 'exam');
   const [timed, setTimed] = useState(true);
   const [minutes, setMinutes] = useState(String(exam?.minutes ?? 120));
   if (!exam) return <Missing what="exam" />;
@@ -77,7 +77,8 @@ export function ExamSetup({ examId }: { examId: string }) {
       </div>
       <section>
         <GradingRules />
-        {exam.id !== 'a3' && <p className="note">This practice exam was written for this app from the course materials. It is not a past exam, and the split of 12, 20 and 68 points is a practice choice, not the professor&rsquo;s rubric.</p>}
+        {exam.kind === 'mock' && <p className="note">This practice exam was written for this app from the course materials. It is not a past exam, and the split of 12, 20 and 68 points is a practice choice, not the professor&rsquo;s rubric.</p>}
+        {exam.kind !== 'mock' && exam.id !== 'a3' && <p className="note">The numbered parts are quoted from the course materials, including their typos. The text above them gives the context, and the model answers were written for this app{exam.kind === 'slides' ? '. So were the points' : ''}.</p>}
       </section>
     </main>
   );

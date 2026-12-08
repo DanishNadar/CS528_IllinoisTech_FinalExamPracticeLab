@@ -1,5 +1,5 @@
 import { Solution } from '../components/Solution';
-import { Missing, Rich } from '../components/ui';
+import { Missing, OriginNote, Rich } from '../components/ui';
 import { examById } from '../content';
 import { topics } from '../content/catalog';
 import { examName } from '../lib/session';
@@ -29,6 +29,7 @@ export function AnswerKey({ examId }: { examId: string }) {
         {exam.questions.map((q, i) => (
           <li key={q.id} className="card reviewItem">
             <div className="questionHead"><h2>Question {i + 1}</h2><span className="meta">{q.points} point{q.points === 1 ? '' : 's'}, {topics[q.topic].name}</span></div>
+            <OriginNote question={q} />
             <Rich text={q.prompt} className="prompt" />
             {q.type === 'written' && <ol className="parts">{q.parts.map((p, n) => <li key={n}><Rich text={p.prompt} /></li>)}</ol>}
             <Solution question={q} />

@@ -12,7 +12,7 @@ function answerText(field: Field): string {
   switch (field.kind) {
     case 'int': return field.mod ? `$${field.answer}$ (or any integer congruent to it modulo $${field.mod}$)` : `$${field.answer}$`;
     case 'num': return `$${Number(field.answer.toPrecision(7))}$`;
-    case 'expr': return `$${field.answer.replaceAll('*', '')}$`;
+    case 'expr': return `$${field.answer.replaceAll('*', '').replace(/\^\(([^()]*)\)/g, '^{$1}')}$`;
     case 'text': return `\`${field.answer}\``;
     case 'choice': return field.answer;
     case 'self': return 'See the model answer';
@@ -28,7 +28,7 @@ function SelfAssessment({ field, answer, onSelfCheck }: { field: SelfField; answ
     <section className="selfBox">
       <h4>Model answer: <Inline text={field.label} /></h4>
       <Rich text={field.model} />
-      <h4>Rubric ({field.points} points, self-assessed)</h4>
+      <h4>Rubric ({field.points} point{field.points === 1 ? '' : 's'}, self-assessed)</h4>
       <ul className="rubric">
         {field.rubric.map((item, i) => (
           <li key={item.text}>
@@ -50,28 +50,33 @@ function WrittenSolution({ question, answer, onSelfCheck }: Props & { question: 
   const fields = question.parts.flatMap(p => p.fields);
   return (
     <>
-      <h4>Formula</h4>
-      <Rich text={question.formula ?? ''} />
-      <h4>Worked solution</h4>
-      <ol className="steps">
-        {question.steps.map(step => (
-          <li key={step.title}><strong><Inline text={step.title} /></strong><Rich text={step.body} /></li>
-        ))}
-      </ol>
-      <h4>Final answers and partial credit</h4>
-      <div className="tableWrap">
-        <table>
-          <thead><tr><th scope="col">Value</th><th scope="col">Answer</th><th scope="col">Points</th></tr></thead>
-          <tbody>
-            {fields.map(f => <tr key={f.key}><td><Inline text={f.label} /></td><td><Inline text={answerText(f)} /></td><td>{f.points}</td></tr>)}
-          </tbody>
-        </table>
-      </div>
+      {question.formula && <><h4>Formula</h4><Rich text={question.formula} /></>}
+      {question.steps.length > 0 && (
+        <>
+          <h4>Worked solution</h4>
+          <ol className="steps">
+            {question.steps.map(step => (
+              <li key={step.title}><strong><Inline text={step.title} /></strong><Rich text={step.body} /></li>
+            ))}
+          </ol>
+        </>
+      )}
+      {fields.some(f => f.kind !== 'self') && (
+        <>
+          <h4>Final answers and partial credit</h4>
+          <div className="tableWrap">
+            <table>
+              <thead><tr><th scope="col">Value</th><th scope="col">Answer</th><th scope="col">Points</th></tr></thead>
+              <tbody>
+                {fields.map(f => <tr key={f.key}><td><Inline text={f.label} /></td><td><Inline text={answerText(f)} /></td><td>{f.points}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
       {fields.filter((f): f is SelfField => f.kind === 'self').map(f => <SelfAssessment key={f.key} field={f} answer={answer} onSelfCheck={onSelfCheck} />)}
-      <h4>Common mistakes</h4>
-      <ul>{question.mistakes.map(m => <li key={m}><Inline text={m} /></li>)}</ul>
-      <h4>If the question changes</h4>
-      <Rich text={question.transfer} />
+      {question.mistakes.length > 0 && <><h4>Common mistakes</h4><ul>{question.mistakes.map(m => <li key={m}><Inline text={m} /></li>)}</ul></>}
+      {question.transfer && <><h4>If the question changes</h4><Rich text={question.transfer} /></>}
     </>
   );
 }

@@ -7,8 +7,12 @@ import { linReg } from '../families/dpml';
 import { garbledGate } from '../families/mpc';
 import { rsaBreak } from '../families/rsa';
 
+// The question is quoted from the materials, and the answer choices were added
+const quoted = { origin: 'choices' } as const;
+
 export const mock1: Exam = {
   id: 'mock1',
+  kind: 'mock',
   number: 'Mock Final 1',
   title: 'Professor-Style Final',
   blurb: 'Closest to the Assignment 3 style: short conceptual questions, then break an RSA key, run Diffie–Hellman and garble a gate.',
@@ -51,24 +55,24 @@ export const mock1: Exam = {
       ['Collision resistance', 'There the attacker may choose **both** messages freely.'],
       ['Non-repudiation', 'This is a security service of digital signatures, not a property of a hash function.'],
     ]),
-    mc('m1-m5', 'ciphers', 'ch7:31-33', 'Why should encryption include a random component?', 'Think of an eavesdropper who sees the ciphertexts for "buy", "buy" and "sell".', [
-      ['So that encrypting the same message twice gives different ciphertexts', 'Correct. With deterministic encryption, an eavesdropper sees when a message repeats.'],
-      ['So that the ciphertext can be decrypted without the key', 'Decryption must still require the key.'],
-      ['So that the algorithm can be kept secret', "The algorithm is assumed public by Kerckhoffs' principle. Randomness does not change that."],
-      ['So that the key can be shorter than 40 bits', 'A short key is open to exhaustive search whether or not randomness is used.'],
-    ]),
+    mc('m1-m5', 'ciphers', 'ch7:31-33', 'Martha encrypts "buy", "buy" or "buy", "sell" with a good block cipher. The cipher has no random component. Are we secure yet?', 'What would an eavesdropper see if the same message were sent twice?', [
+      ['No. The same message always gives the same ciphertext', 'Correct. An eavesdropper sees whether the message was repeated. Encryption must have a randomized component.'],
+      ['No. A block cipher cannot be decrypted', 'A block cipher is invertible for everyone who has the key.'],
+      ['Yes. The ciphertexts look random, so nothing leaks', 'One ciphertext alone looks random, but two equal ciphertexts reveal that the messages are equal.'],
+      ['Yes, as long as the algorithm is kept secret', 'The design must be assumed to be public. The problem here is the missing randomness.'],
+    ], quoted),
     mc('m1-m6', 'ot', 'ch9:36-39', 'In 1-out-of-2 OT the sender holds $b_0$ and $b_1$, and the receiver chooses $c=1$. What is the result?', "Check what each party is allowed to learn.", [
       ['The receiver learns $b_1$ only, and the sender learns nothing about $c$', 'Correct. This is exactly the OT functionality.'],
       ['The receiver learns $b_0$ and $b_1$, and the sender learns nothing', 'The receiver must learn nothing about $b_0$.'],
       ['The receiver learns $b_1$ only, and the sender learns that $c=1$', "The receiver's choice must stay hidden."],
       [r`The receiver learns $b_0\oplus b_1$, and the sender learns nothing`, 'OT delivers the chosen message itself, not a combination.'],
     ]),
-    mc('m1-m7', 'smc', 'ch9:11-12,15', 'What is the goal of secure multiparty computation?', 'Think about the bartender in the private dating example.', [
-      ['To compute a joint function with the guarantees of a trusted party, but without one', 'Correct. The protocol emulates the trusted party.'],
-      ['To publish all inputs after adding noise', 'Adding noise to released data is the approach of differential privacy. MPC keeps inputs private and computes the function itself.'],
-      ['To choose one honest party that collects all inputs', 'That is the trusted-party solution which MPC tries to avoid.'],
-      ['To guarantee that the output reveals nothing about the inputs', 'The output is meant to be learned, and it may reveal something about the inputs.'],
-    ]),
+    mc('m1-m7', 'smc', 'ch9:11-12,15', 'In all scenarios the solution of an external trusted third party works. Trusting a third party is a very strong assumption. Can we do better?', 'Think about the bartender in the private dating example.', [
+      ['Yes. A protocol can give the same security guarantees without any trusted party', 'Correct. This is the goal of secure multiparty computation.'],
+      ['Yes. All inputs can be published after adding noise', 'Adding noise to released data is the approach of differential privacy. MPC keeps the inputs private and computes the function itself.'],
+      ['No. One honest party must always collect all inputs', 'That is the trusted-party solution which MPC avoids.'],
+      ['Yes. The output can be made to reveal nothing about the inputs', 'The output is meant to be learned, and it may reveal something about the inputs.'],
+    ], quoted),
     mc('m1-m8', 'dpml', 'ch6:55-59', r`Both attributes are rescaled to $[-1,1]$, and the lecture's sensitivity bound for the regression coefficients is 8. What Laplace scale is used for $\varepsilon=2$?`, r`The scale is $\Delta/\varepsilon$.`, [
       ['$4$', r`Correct. $\Delta/\varepsilon=8/2=4$.`],
       ['$16$', r`This multiplies by $\varepsilon$ instead of dividing.`],
@@ -81,12 +85,12 @@ export const mock1: Exam = {
       ['$2$', r`This is the scale $\lambda$, not the variance.`],
       ['$0.5$', r`This uses $2\varepsilon^2$. The scale is $1/\varepsilon$.`],
     ]),
-    mc('m1-m10', 'anon', 'ch2:67', 'Which type of disclosure is $k$-anonymity designed to prevent?', 'It stops a person from being linked to one particular record.', [
-      ['Identity disclosure', 'Correct. Each record looks like at least $k-1$ others, so a person cannot be linked to one row.'],
-      ['Attribute disclosure', 'The homogeneity attack shows that $k$-anonymity can fail here. $l$-diversity and $t$-closeness address it.'],
-      ['Membership disclosure', r`This asks whether a person is in the data at all. The lecture lists $\delta$-presence for it.`],
-      ['Key disclosure', 'This is not a type of data-publishing disclosure. $k$-anonymity uses no cryptographic key.'],
-    ]),
+    mc('m1-m10', 'anon', 'ch2:17', 'An attacker tries to link a person to a record in a $k$-anonymous table. What is the probability/confidence of ensuring a correct linking?', 'How many records look the same?', [
+      ['At most $1/k$', 'Correct. The person could be any of at least $k$ records in the equivalence class.'],
+      ['At most $1/(k-1)$', 'A record is indistinguishable from at least $k-1$ **other** records. With the record itself, the class has at least $k$.'],
+      ['Always $0$', 'The attacker can still guess one record of the class.'],
+      [r`At least $1-1/k$`, 'This is a bound for the chance of linking the wrong record.'],
+    ], quoted),
 
     fromFamily('m1-w1', rsaBreak, { p: 3, q: 17, e: 5, M: 7 }),
     fromFamily('m1-w2', dhShared, { p: 23, g: 5, a: 6, b: 9 }, 'how'),

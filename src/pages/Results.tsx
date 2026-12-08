@@ -3,7 +3,7 @@ import type { Attempt } from '../types';
 import { QuestionInput } from '../components/QuestionInput';
 import { Solution } from '../components/Solution';
 import { TallyTable, topicRows, typeRows } from '../components/TallyTable';
-import { Missing, Rich, Stat } from '../components/ui';
+import { Missing, OriginNote, Rich, Stat } from '../components/ui';
 import { topics } from '../content/catalog';
 import { openDrill, openMistakeDrill } from '../lib/launch';
 import { formatDuration, isMissed, withAnswer, type Outcome, type ScoredItem } from '../lib/session';
@@ -23,6 +23,7 @@ function ReviewItem({ attempt, scored }: { attempt: Attempt; scored: ScoredItem 
         <h3>Question {index + 1} <span className={`tag ${outcome}`}>{outcomeNames[outcome]}</span></h3>
         <span className="meta">{earned} of {question.points}, {topics[question.topic].name}</span>
       </div>
+      <OriginNote question={question} />
       <Rich text={question.prompt} className="prompt" />
       <QuestionInput question={question} answer={answer} result={result} />
       {auto !== result.autoEarned && <p className="note">The recorded score is from your first check, {auto} of {result.autoMax} auto-graded points. The answers shown are from your last try.</p>}

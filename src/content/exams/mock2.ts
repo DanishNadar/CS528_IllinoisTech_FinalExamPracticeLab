@@ -5,8 +5,12 @@ import { dhMissing, otpFeistel } from '../families/crypto';
 import { secureCompare } from '../families/mpc';
 import { rsaFromPhi, rsaKeygen } from '../families/rsa';
 
+// The question is quoted from the materials, and the answer choices were added
+const quoted = { origin: 'choices' } as const;
+
 export const mock2: Exam = {
   id: 'mock2',
+  kind: 'mock',
   number: 'Mock Final 2',
   title: 'Cryptography Emphasis',
   blurb: 'Mostly Chapters 7 and 8: RSA from different starting points, discrete logarithms, the one-time pad, Feistel rounds and hashes.',
@@ -25,12 +29,12 @@ export const mock2: Exam = {
     tf('m2-t11', 'garbled', 'ch9:49', "In Yao's protocol, Alice sends Bob both labels for each of his input wires.", false, 'With both labels Bob could evaluate the circuit on several inputs. OT gives him only the label that matches his bit.', 'What could Bob do with two labels on the same wire?', "In Yao's protocol, Bob obtains **exactly one** label for each of his input wires, through oblivious transfer."),
     tf('m2-t12', 'anon', 'ch2:9-13', 'Removing names from a table is enough to prevent individuals from being re-identified.', false, 'Quasi-identifiers such as ZIP code, birth date and sex can be linked with other data, for example a voter list.', 'What else in the table could be matched with a public list?', 'Removing names is **not** enough, because quasi-identifiers can be linked with external data.'),
 
-    mc('m2-m1', 'numberTheory', 'ch7:48;ch8:25', r`What is $\phi(35)$?`, 'Factor 35 first.', [
-      ['$24$', r`Correct. $\phi(5\cdot7)=4\cdot6=24$.`],
-      ['$34$', '$n-1$ is correct only for a prime $n$, and $35=5\\cdot7$.'],
-      ['$12$', r`This is $\mathrm{lcm}(4,6)$. The totient is the product, $4\cdot6$.`],
-      ['$23$', r`This is $35-5-7$. The correct identity is $35-5-7+1=24$.`],
-    ]),
+    mc('m2-m1', 'numberTheory', 'ch8:25', r`$\phi(p) = ?$, where $p$ is a prime`, 'Which smaller positive numbers share a factor with $p$?', [
+      ['$p-1$', 'Correct. All lower positive numbers are relatively prime to $p$.'],
+      ['$p$', r`$\phi(p)$ counts numbers less than $p$, and there are only $p-1$ of them.`],
+      ['$(p-1)^2$', r`The product form $(p-1)(q-1)$ is for $n=pq$ with two different primes.`],
+      ['$1$', r`This is $a^{\phi(p)}\bmod p$ in Euler's theorem, not $\phi(p)$.`],
+    ], quoted),
     mc('m2-m2', 'rsa', 'ch7:49-50;ch8:26', 'Encrypt $M=4$ with the RSA public key $(e,N)=(3,33)$.', 'Compute the power and reduce it.', [
       ['$31$', r`Correct. $4^3=64=33+31$.`],
       ['$12$', r`This is $4\cdot3$. RSA uses a power, not a product.`],
@@ -43,12 +47,12 @@ export const mock2: Exam = {
       ['$33$', r`This is $-7\bmod40$, the additive inverse.`],
       ['$6$', r`$7\cdot6=42\equiv2\pmod{40}$, not 1.`],
     ]),
-    mc('m2-m4', 'ciphers', 'ch7:4,6-7', 'The word `nhb` was encrypted with a shift of 3. What is the plaintext?', 'Move each letter back.', [
-      ['`key`', 'Correct. n to k, h to e, b to y.'],
-      ['`qke`', 'This shifts forward by 3, which encrypts a second time.'],
-      ['`mga`', 'This shifts back by only 1.'],
-      ['`jdx`', 'This shifts back by 4.'],
-    ]),
+    mc('m2-m4', 'ciphers', 'ch7:7', 'The ciphertext was made with the Caligula cipher, and the key is unknown. Decrypt `dbmjhvmb`', 'Try all keys, starting with a shift of 1.', [
+      ['`caligula`', 'Correct. Only a shift of 1 gives reasonable plaintext.'],
+      ['`ecnkiwnc`', 'This shifts forward by 1, which encrypts a second time.'],
+      ['`bzkhftkz`', 'This shifts back by 2 and is not a word.'],
+      ['`ayjgesjy`', 'This shifts back by 3, as in the Caesar cipher, and is not a word.'],
+    ], quoted),
     mc('m2-m5', 'ciphers', 'ch7:19', r`Encrypt the message $\texttt{1011}$ with the one-time pad $\texttt{0110}$.`, 'XOR gives 1 when the bits differ.', [
       [r`$\texttt{1101}$`, r`Correct. The bits are $1\oplus0,\ 0\oplus1,\ 1\oplus1,\ 1\oplus0$.`],
       [r`$\texttt{0010}$`, 'This is the bitwise AND.'],
@@ -61,12 +65,12 @@ export const mock2: Exam = {
       ['Ciphertext only', 'There the attacker has no plaintext at all.'],
       ['Distinguishing attack', 'This names the goal of telling a cipher apart from an ideal one, not the access described here.'],
     ]),
-    mc('m2-m7', 'ciphers', 'ch7:29-30', 'One Feistel round maps $(L,R)$ to $(F_K(L)\\oplus R,\\ L)$. Why is a single round not enough?', 'Look at the second half of the output.', [
-      ['Half of the block, $L$, appears unchanged in the output', 'Correct. An eavesdropper reads $L$ directly.'],
-      ['The round cannot be inverted', 'It can be inverted by anyone who has $K$: recompute $F_K(L)$ and XOR it.'],
-      ['The output is longer than the input', 'Both are two halves of the same size.'],
-      ['The key $K$ appears unchanged in the output', 'The key is used only inside $F_K$. What appears unchanged is $L$.'],
-    ]),
+    mc('m2-m7', 'ciphers', 'ch7:29-30', r`One Feistel round encrypts $M=LR$ as $E_K(M)=F_K(L)\oplus R,\ L$. Is this secure?`, 'Look at the second half of the output.', [
+      ['No. An eavesdropper learns $L$ for free', 'Correct. $L$ appears unchanged in the output. The solution is to repeat the round.'],
+      ['No. The round cannot be inverted', 'It can be inverted by anyone who has $K$: recompute $F_K(L)$ and XOR it.'],
+      ['Yes. $F_K(L)$ hides both halves', 'It hides only $R$. The other half is sent as it is.'],
+      ['No. The key $K$ appears unchanged in the output', 'The key is used only inside $F_K$. What appears unchanged is $L$.'],
+    ], quoted),
     mc('m2-m8', 'dh', 'ch8:16-19', 'Alice uses $g=2$, $p=11$ and the private key $k_A=4$. What is her public key?', r`Compute $g^{k_A}\bmod p$.`, [
       ['$5$', r`Correct. $2^4=16\equiv5\pmod{11}$.`],
       ['$8$', r`This is $2\cdot4$, or $2^3$.`],

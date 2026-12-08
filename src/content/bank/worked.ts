@@ -9,7 +9,7 @@ import { rsaConfAuth, rsaKeygen } from '../families/rsa';
 
 // Adds a source remark to a lecture example while keeping the family's own note
 const withNote = (question: WrittenQuestion, note: string): WrittenQuestion =>
-  ({ ...question, note: question.note ? `${note}\n\n${question.note}` : note });
+  ({ ...question, origin: 'numbers', note: question.note ? `${note}\n\n${question.note}` : note });
 
 // Lecture and assignment examples with their original numbers
 export const lectureExamples: WrittenQuestion[] = [

@@ -6,8 +6,12 @@ import { grr } from '../families/dp';
 import { linRegPerturb, logisticTaylor } from '../families/dpml';
 import { rsaMissingPrime } from '../families/rsa';
 
+// The question is quoted from the materials, and the answer choices were added
+const quoted = { origin: 'choices' } as const;
+
 export const mock4: Exam = {
   id: 'mock4',
+  kind: 'mock',
   number: 'Mock Final 4',
   title: 'Mathematical Applications',
   blurb: 'Calculation practice: modular arithmetic, RSA with missing values, noisy regression, Taylor expansion and local DP.',
@@ -44,12 +48,12 @@ export const mock4: Exam = {
       ['$4$', r`This is $10^4\bmod21$. One more factor of 10 is needed.`],
       ['$10$', 'This is the ciphertext itself.'],
     ]),
-    mc('m4-m4', 'dh', 'ch8:19-22', 'Diffie–Hellman uses $p=13$, $g=2$, $k_A=4$ and $k_B=5$. What is the shared secret?', r`It equals $g^{k_Ak_B}\bmod p$.`, [
-      ['$9$', r`Correct. $K_A=2^4\equiv3$, and $3^5=243\equiv9\pmod{13}$.`],
-      ['$5$', r`This is $2^{4+5}=2^9\equiv5$. Multiplying the public keys adds the exponents.`],
-      ['$6$', r`This is Bob's public key $K_B=2^5$.`],
-      ['$3$', r`This is Alice's public key $K_A$.`],
-    ]),
+    mc('m4-m4', 'dh', 'ch8:21-22', 'Assume $p = 53$ and $g = 17$, $k_A = 5$, $k_B = 7$. What is the Shared key?', r`It equals $g^{k_Ak_B}\bmod p$.`, [
+      ['$38$', r`Correct. $K_B=17^7\equiv6$, and $6^5=7776\equiv38\pmod{53}$.`],
+      ['$28$', r`This is $40\cdot6=240\equiv28$. Multiplying the public keys adds the exponents.`],
+      ['$6$', r`This is Bob's public key $K_B=17^7\bmod53$.`],
+      ['$40$', r`This is Alice's public key $K_A=17^5\bmod53$.`],
+    ], quoted),
     mc('m4-m5', 'rsa', 'ch7:49;ch8:25-26', r`For $\phi(N)=48$, which value is a valid public exponent?`, r`$48=2^4\cdot3$.`, [
       ['$35$', r`Correct. $35=5\cdot7$ shares no factor with $48$.`],
       ['$9$', r`$\gcd(9,48)=3$.`],
@@ -74,12 +78,12 @@ export const mock4: Exam = {
       [r`$\tfrac18$`, 'This is the coefficient of $z^2$.'],
       ['$-1$', r`This forgets the $\tfrac12$ that comes from the Taylor expansion.`],
     ]),
-    mc('m4-m9', 'dpml', 'ch6:45-48', r`One record has $x=2$ and $y=8$. What is the coefficient of $k$ in its cost $(y-kx)^2$?`, r`The middle term is $-2xy$.`, [
-      ['$-32$', r`Correct. $-2\cdot2\cdot8=-32$.`],
-      ['$-16$', r`This is $-xy$. The factor 2 is missing.`],
-      ['$32$', 'The sign is wrong.'],
-      ['$4$', r`This is $x^2$, the coefficient of $k^2$.`],
-    ]),
+    mc('m4-m9', 'dpml', 'ch6:51-54', r`In the Age and Salary regression, Frank has Age 50 and Salary 90, and the cost of a person is $(\text{Salary}-k\cdot\text{Age})^2$. How does Frank contribute to the sum of costs?`, r`Expand $(90-50k)^2$.`, [
+      ['$2500k^2-9000k+8100$', r`Correct. $50^2=2500$, $-2\cdot50\cdot90=-9000$ and $90^2=8100$. The slide shows these numbers in thousands.`],
+      ['$2500k^2-4500k+8100$', r`The factor 2 is missing in the middle term.`],
+      ['$2500k^2+9000k+8100$', 'The sign of the middle term is wrong.'],
+      ['$8100k^2-9000k+2500$', r`Age and Salary are swapped. $k$ is multiplied by Age.`],
+    ], quoted),
     mc('m4-m10', 'dpComp', 'ch5:26', r`Four mechanisms with $\varepsilon=0.1,\ 0.2,\ 0.3,\ 0.4$ run on the same database. What total $\varepsilon$ does sequential composition give?`, 'One person affects all four results.', [
       ['$1.0$', 'Correct. Budgets add when the mechanisms use the same data.'],
       ['$0.4$', 'The maximum applies to disjoint data (parallel composition).'],

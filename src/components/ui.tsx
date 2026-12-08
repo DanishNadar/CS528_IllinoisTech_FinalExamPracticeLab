@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
-import type { SourceRef } from '../types';
+import type { Origin, Question, SourceRef } from '../types';
 import { formatRef } from '../content/catalog';
 import { renderInlineOnly, renderRich } from '../lib/richText';
 
@@ -20,6 +20,17 @@ export function Sources({ refs }: { refs: SourceRef[] }) {
       <strong>Source:</strong> {refs.map(formatRef).join('; ')}
     </p>
   );
+}
+
+const originText: Record<Origin, (source: string) => string> = {
+  verbatim: source => `Quoted from ${source}`,
+  choices: source => `Quoted from ${source}. The answer choices were added.`,
+  numbers: source => `Example with the original numbers from ${source}`,
+};
+
+// Tells quoted questions apart from those written for this app; the first reference is the quoted place
+export function OriginNote({ question: { origin, refs } }: { question: Question }) {
+  return origin ? <p className="meta origin">{originText[origin](formatRef(refs[0]))}</p> : null;
 }
 
 export function Bar({ value, label }: { value: number; label: string }) {

@@ -7,11 +7,15 @@ import { unboundedReg } from '../families/dpml';
 import { compareMissing } from '../families/mpc';
 import { rsaChooseE } from '../families/rsa';
 
+// The question is quoted from the materials, and the answer choices were added
+const quoted = { origin: 'choices' } as const;
+
 export const mock6: Exam = {
   id: 'mock6',
+  kind: 'mock',
   number: 'Mock Final 6',
   title: 'Final Readiness Assessment',
-  blurb: 'All new questions and problem types that the other mocks do not use. Save it for last and take it in exam mode.',
+  blurb: 'Written problems of types that the other mocks do not use. Save it for last and take it in exam mode.',
   minutes: 120,
   questions: [
     tf('m6-t1', 'dh', 'ch7:45-46;ch8:19-20', r`In Diffie–Hellman, Alice and Bob both obtain $g^{k_Ak_B}\bmod p$ without sending $k_A$ or $k_B$.`, true, r`Alice computes $K_B^{k_A}$ and Bob computes $K_A^{k_B}$. Both equal $g^{k_Ak_B}$.`, "Substitute each public key into the other side's calculation."),
@@ -33,12 +37,12 @@ export const mock6: Exam = {
       ['$16$', r`This is $29^2\bmod33$. One more factor is needed.`],
       ['$9$', r`This reduces $29$ modulo $\phi(33)=20$. Messages are reduced modulo $N$.`],
     ]),
-    mc('m6-m2', 'rsa', 'ch8:29', 'Eve knows $(e,N)$ and $C$. Which route is the best known way to recover $M$ from a properly sized RSA key?', 'What does she need in order to compute $d$?', [
-      [r`Factor $N$, compute $\phi(N)$, then find $d$`, 'Correct. This is the route given in the lecture. It is infeasible for large $N$.'],
-      [r`Compute $C^{e}\bmod N$`, 'This encrypts the ciphertext once more. It does not decrypt it.'],
-      [r`Compute $C/e\bmod N$`, 'Encryption is a power, so dividing by $e$ does not undo it.'],
-      [r`Compute $e^{-1}\bmod N$ and use it as $d$`, r`The inverse must be taken modulo $\phi(N)$, which Eve does not know.`],
-    ]),
+    mc('m6-m2', 'rsa', 'ch8:29', r`Assume Charlie knows $e$, $n$, and receives $c = m^e \bmod n$, how to find $m$?`, 'What does Charlie need in order to compute $d$?', [
+      [r`Factor $n$, compute $\phi(n)$, then find $d$`, 'Correct. This is the best known way in the lecture. It is infeasible for large $n$.'],
+      [r`Compute $c^{e}\bmod n$`, 'This encrypts the ciphertext once more. It does not decrypt it.'],
+      [r`Compute $c/e\bmod n$`, 'Encryption is a power, so dividing by $e$ does not undo it.'],
+      [r`Compute $e^{-1}\bmod n$ and use it as $d$`, r`The inverse must be taken modulo $\phi(n)$, which Charlie does not know.`],
+    ], quoted),
     mc('m6-m3', 'ciphers', 'ch7:19,22', 'The same one-time pad is used for $M_1$ and $M_2$. What can an eavesdropper compute directly from the ciphertexts?', r`Write out $C_1\oplus C_2$.`, [
       [r`$M_1\oplus M_2$`, r`Correct. $(M_1\oplus K)\oplus(M_2\oplus K)=M_1\oplus M_2$.`],
       ['The pad $K$', 'This would also need one of the plaintexts.'],

@@ -28,8 +28,13 @@ export type Field = IntField | NumField | ExprField | ChoiceField | TextField | 
 
 export interface Part { prompt: string; fields: Field[]; unordered?: boolean }
 
+// verbatim: quoted from the materials; choices: quoted question with added options; numbers: lecture example with its original values
+export type Origin = 'verbatim' | 'choices' | 'numbers';
+
 interface QuestionBase {
   id: string;
+  // Missing for questions written for this app
+  origin?: Origin;
   topic: TopicId;
   difficulty: 1 | 2 | 3;
   points: number;
@@ -55,6 +60,7 @@ export type Question = TfQuestion | McQuestion | WrittenQuestion;
 
 export interface Exam {
   id: string;
+  kind: 'assignment' | 'slides' | 'mock';
   number: string;
   title: string;
   blurb: string;

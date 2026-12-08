@@ -1,5 +1,5 @@
 import type { Attempt, ItemRef, QuestionType, TopicId } from '../types';
-import { findQuestion } from '../content';
+import { examById, findQuestion } from '../content';
 import { families } from '../content/families';
 import { roundPoints } from './grading';
 import { addTally, itemKey, percentOf, scoreSession, type SessionScore, type Tally } from './session';
@@ -51,7 +51,9 @@ export function computeStats(attempts: Attempt[]): Stats {
     if (attempt.examId) {
       const old = exams[attempt.examId];
       exams[attempt.examId] = { count: (old?.count ?? 0) + 1, best: Math.max(old?.best ?? 0, score.percent), last: score.percent };
-      if (!personalBest || score.percent > personalBest.percent) personalBest = { title: attempt.title, percent: score.percent };
+      // Slide sets are mostly self-scored, so they do not count as an exam score
+      const counts = examById(attempt.examId)?.kind !== 'slides';
+      if (counts && (!personalBest || score.percent > personalBest.percent)) personalBest = { title: attempt.title, percent: score.percent };
     }
     for (const { item, question, outcome, earned, result } of score.items) {
       // A question skipped in practice says nothing about knowledge, but in an exam it costs points

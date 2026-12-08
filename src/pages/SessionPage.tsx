@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Session } from '../types';
 import { QuestionInput } from '../components/QuestionInput';
 import { Solution } from '../components/Solution';
-import { Dialog, Missing, Rich } from '../components/ui';
+import { Dialog, Missing, OriginNote, Rich } from '../components/ui';
 import { resolveItem } from '../content';
 import { topics, typeNames } from '../content/catalog';
 import { gradeQuestion } from '../lib/grading';
@@ -182,6 +182,7 @@ function QuestionCard({ session, index }: { session: Session; index: number }) {
         <div>
           <h1>Question {index + 1}</h1>
           <p className="meta">{typeNames[question.type]}, {question.points} point{question.points === 1 ? '' : 's'}{practice && `, ${topics[question.topic].name}`}</p>
+          <OriginNote question={question} />
         </div>
         <button aria-pressed={flagged} onClick={toggleFlag}>{flagged ? 'Flagged' : 'Flag for review'}</button>
       </header>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AreaId, McQuestion, Question } from '../src/types';
-import { bankQuestions, exams, mocks } from '../src/content';
+import { allQuestions as all, bankQuestions, exams, mocks } from '../src/content';
 import { areas, docs, topicIds, topics } from '../src/content/catalog';
 import { corrections } from '../src/content/corrections';
 import { families } from '../src/content/families';
@@ -8,7 +8,6 @@ import { gradeQuestion } from '../src/lib/grading';
 import { renderRich } from '../src/lib/richText';
 import { answerFor, expectCleanText } from './helpers';
 
-const all = [...exams.flatMap(e => e.questions), ...bankQuestions];
 const points = (questions: Question[]) => questions.reduce((sum, q) => sum + q.points, 0);
 const ofType = (questions: Question[], type: Question['type']) => questions.filter(q => q.type === type);
 
@@ -48,7 +47,9 @@ describe('exams', () => {
 
 describe('questions', () => {
   it('have unique ids and prompts', () => {
-    expect(new Set(all.map(q => q.id)).size).toBe(all.length);
+    const listed = [...mocks.flatMap(m => m.questions), ...bankQuestions];
+    expect(all.length).toBe(listed.length);
+    for (const exam of exams) for (const q of exam.questions) expect(all, q.id).toContain(q);
     const prompts = all.filter(q => q.type !== 'written').map(q => q.prompt);
     expect(new Set(prompts).size).toBe(prompts.length);
   });

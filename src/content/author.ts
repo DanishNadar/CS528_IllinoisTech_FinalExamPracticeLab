@@ -1,5 +1,5 @@
 import type {
-  Choice, ChoiceField, ExprField, IntField, McQuestion, NumField, Part, RubricItem,
+  Choice, ChoiceField, ExprField, IntField, McQuestion, NumField, Origin, Part, RubricItem,
   SelfField, Step, TextField, TfQuestion, TopicId, WrittenQuestion,
 } from '../types';
 import { defaultTolerance } from '../lib/grading';
@@ -8,7 +8,7 @@ import { parseRefs } from './catalog';
 
 export const r = String.raw;
 
-interface Extra { difficulty?: 1 | 2 | 3; points?: number; hint?: string; formula?: string; note?: string }
+interface Extra { difficulty?: 1 | 2 | 3; points?: number; hint?: string; formula?: string; note?: string; origin?: Origin }
 
 export function tf(
   id: string, topic: TopicId, refs: string, prompt: string, answer: boolean, why: string, hint: string,
@@ -65,6 +65,18 @@ export const totalPoints = (parts: Part[]): number =>
 
 export function written(id: string, topic: TopicId, refs: string, body: WrittenBody): WrittenQuestion {
   return { type: 'written', id, topic, refs: parseRefs(refs), points: totalPoints(body.parts), ...body, difficulty: body.difficulty ?? 2 };
+}
+
+// A quoted question that the student answers in words
+export const say = (prompt: string, label: string, model: string, rubric: [string, number][]): Part =>
+  part(prompt, self(`self${hashString(prompt + label)}`, label, model, rubric));
+
+type QuotedExtra = Partial<Pick<WrittenBody, 'formula' | 'steps' | 'mistakes' | 'transfer' | 'note' | 'difficulty'>>;
+
+// The context is written for this app; every part prompt quotes the document named first in refs
+export function quoted(id: string, topic: TopicId, refs: string, context: string, hint: string, parts: Part[], extra: QuotedExtra = {}): WrittenQuestion {
+  const body = { prompt: context, hint, parts, formula: '', steps: [], mistakes: [], transfer: '', ...extra };
+  return { ...written(id, topic, refs, body), origin: 'verbatim' };
 }
 
 // Trims floating-point noise for display

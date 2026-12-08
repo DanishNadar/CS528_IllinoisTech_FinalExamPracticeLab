@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { AreaId, Exam, Session } from '../types';
 import { Bar, Stat } from '../components/ui';
-import { exams } from '../content';
+import { assignments, mocks, slideSets } from '../content';
 import { areas, topics } from '../content/catalog';
 import { openMistakeDrill } from '../lib/launch';
 import { formatDuration, percentOf, progressOf } from '../lib/session';
@@ -67,7 +67,6 @@ export function Home() {
   const stats = useMemo(() => computeStats(attempts), [attempts]);
   const open = Object.values(sessions).sort((a, b) => b.startedAt.localeCompare(a.startedAt));
   const weakest = stats.ranked[0];
-  const [assignment, ...mocks] = exams;
   const card = (exam: Exam) => <ExamCard key={exam.id} exam={exam} record={stats.exams[exam.id]} session={open.find(s => s.examId === exam.id)} />;
 
   return (
@@ -76,7 +75,7 @@ export function Home() {
         <div>
           <h1>CS 528 Practice Lab</h1>
           <p className="lead">Illinois Tech · Data Privacy &amp; Security · Final Preparation</p>
-          <p>Work through Assignment 3 first, then take the six mock finals. Every answer comes with a worked solution and the PDF pages it is based on.</p>
+          <p>Work through the assignments and the questions asked on the slides first, then take the six mock finals. Every answer comes with a worked solution and the PDF pages it is based on.</p>
           <div className="actions">
             <a className="button primary" href="#/exam/a3">Start with Assignment 3</a>
             <a className="button" href="#/bank">Drill RSA</a>
@@ -103,12 +102,18 @@ export function Home() {
         </section>
       )}
       <section>
-        <h2>Assignment</h2>
-        <div className="examGrid">{card(assignment)}</div>
+        <h2>Assignments</h2>
+        <p className="note">Quoted from the three assignments. Steps that need a computer are left out.</p>
+        <div className="examGrid">{assignments.map(card)}</div>
+      </section>
+      <section>
+        <h2>Questions asked on the slides</h2>
+        <p className="note">Every question is quoted from the lecture slides, with the original numbers. The chapters that matter most for the final come first.</p>
+        <div className="examGrid">{slideSets.map(card)}</div>
       </section>
       <section>
         <h2>Mock finals</h2>
-        <p className="note">All six have the same format and similar difficulty. They were written for this app from the course slides and assignments. They are not past exams.</p>
+        <p className="note">All six have the same format and similar difficulty. Some multiple choice questions are quoted from the materials and say so. The rest were written for this app from the slides and assignments. They are not past exams.</p>
         <div className="examGrid">{mocks.map(card)}</div>
       </section>
     </main>

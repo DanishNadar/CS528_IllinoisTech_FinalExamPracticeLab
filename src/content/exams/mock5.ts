@@ -7,8 +7,12 @@ import { fmSensitivity } from '../families/dpml';
 import { garbledGate } from '../families/mpc';
 import { rsaAudit } from '../families/rsa';
 
+// The question is quoted from the materials, and the answer choices were added
+const quoted = { origin: 'choices' } as const;
+
 export const mock5: Exam = {
   id: 'mock5',
+  kind: 'mock',
   number: 'Mock Final 5',
   title: 'Mixed Practice',
   blurb: 'The widest coverage: an RSA key with a mistake in it, classical ciphers, an XOR gate, regression sensitivity and k-anonymity.',
@@ -39,30 +43,30 @@ export const mock5: Exam = {
       ["It was signed with Alice's private key", 'An HMAC uses a shared secret key, not a private key from a key pair.'],
       ['It was sent only once', 'A copied message and HMAC would still be correct. Detecting replays needs something extra.'],
     ]),
-    mc('m5-m3', 'hashAuth', 'ch7:35,39', 'SHA-1 produces 160 bits. About how much work would a collision search take if it behaved like an ideal hash?', r`Use $2^{k/2}$.`, [
-      ['$2^{80}$', 'Correct. Half of 160 bits.'],
-      ['$2^{160}$', 'This is the cost of a preimage search.'],
-      ['$2^{40}$', 'This halves the exponent twice.'],
-      ['$160^2$', 'The cost is exponential in the number of bits.'],
-    ], { note: 'This is the ideal-hash estimate. Real attacks on SHA-1 are faster, so it should not be used for new signatures.' }),
-    mc('m5-m4', 'smc', 'ch9:27,54', "Which action shows a malicious rather than semi-honest adversary in Yao's protocol?", 'Who leaves the protocol?', [
-      ['Alice garbles a different circuit from the one agreed', 'Correct. She deviates from the protocol.'],
-      ["Bob tries to work out Alice's bit from the labels he received", 'He followed the protocol and only analyzes his messages, so this is semi-honest.'],
-      ['Alice stores every message and studies it later', 'This is still semi-honest behavior.'],
-      ['Bob evaluates the circuit and reports the correct output', 'This is honest behavior.'],
-    ]),
-    mc('m5-m5', 'garbled', 'ch9:48,50', "Alice sends Bob the label for her input bit. Why does this not reveal the bit?", 'What does a label look like?', [
-      ['The label is a random string, and Bob does not know which bit it stands for', 'Correct. Both labels of a wire look equally random.'],
-      ["The label is encrypted with Bob's public key", 'The label is sent as it is. Its randomness does the hiding.'],
-      ['Alice sends both labels, so Bob cannot tell which one is hers', 'She sends only one. Both labels would let Bob test both inputs.'],
-      ["The label is delivered through OT, so Bob never sees it", "Alice's labels are sent directly, and Bob needs to see them to evaluate."],
-    ]),
-    mc('m5-m6', 'dpml', 'ch6:72-76', r`How does adding $\lambda\omega^2$ help a noisy quadratic objective?`, 'What can go wrong with the leading coefficient?', [
-      ['It raises the quadratic coefficient, which makes a missing minimum less likely', 'Correct. The coefficient $a$ becomes $a+\\lambda$.'],
-      [r`It removes the Laplace noise`, 'The noise stays. Only the shape of the objective changes.'],
-      [r`It lowers the sensitivity to zero`, 'It is applied after the noise and does not change the sensitivity.'],
-      [r`It guarantees a minimum for every noise value and every $\lambda>0$`, r`If the noisy coefficient is below $-\lambda$, there is still no minimum. The lecture names spectral trimming as the full solution.`],
-    ]),
+    mc('m5-m3', 'hashAuth', 'ch7:37', 'A hash function maps $n$-bit strings to $k$-bit strings, with $n>k$. But can we find two strings $x_1$ and $x_2$ that collide?', 'Think of the birthday problem.', [
+      ['Yes, by brute force after about $2^{k/2}$ tries', 'Correct. A secure hash function makes $k$ so large that this is infeasible.'],
+      ['Yes, but only after about $2^{k}$ tries', 'This is the cost of finding an input for one given output.'],
+      ['No. Every string has its own hash value', 'There are more inputs than outputs, so collisions must exist.'],
+      ['Yes, after about $k^2$ tries', 'The cost is exponential in the number of bits.'],
+    ], quoted),
+    mc('m5-m4', 'smc', 'ch9:54', 'In Secure Function Evaluation, Alice builds and encrypts the circuit, and Bob evaluates the encrypted circuit. What can an active adversary accomplish?', 'An active adversary does not have to follow the protocol.', [
+      ['Alice can encrypt a different circuit, and Bob can report a different output', 'Correct. Cut-and-choose is the defense against a wrong circuit.'],
+      ['Only study the received messages more carefully', 'This describes a semi-honest adversary, who follows the protocol.'],
+      ['Nothing, because all keys are random', 'Random keys hide the bits, but they do not show that the circuit is the agreed one.'],
+      ['Bob can decrypt all four rows of every garbled table', 'He has one key per wire, and these open only one row. Deviating does not give him the other keys.'],
+    ], quoted),
+    mc('m5-m5', 'garbled', 'ch9:48,50', "Alice sends Bob the key for her input bit $b'$. Bob learns $K_{b'x}$, but not $b'$ (why?)", 'What does a key look like?', [
+      ['The key is a random string, and Bob does not know which bit it stands for', 'Correct. Both keys of a wire look equally random.'],
+      ["The key is encrypted with Bob's public key", 'The key is sent as it is. Its randomness does the hiding.'],
+      ['Alice sends both keys, so Bob cannot tell which one is hers', 'She sends only one. Both keys would let Bob test both inputs.'],
+      ["The key is delivered through OT, so Bob never sees it", "The keys for Alice's input are sent directly, and Bob needs to see them to evaluate."],
+    ], quoted),
+    mc('m5-m6', 'dpml', 'ch6:70-71', r`The objective $f=\omega^2+2\omega+1$ becomes $\bar f=-\omega^2+\omega$ after noise insertion. A question: Does $\omega^*=\arg\min\bar f(\omega)$ EXIST?`, 'Look at the sign of the leading coefficient.', [
+      ['No. The parabola opens downward, so the solution is unbounded', 'Correct. Adding a regularization term before the noise makes this case less likely.'],
+      [r`Yes, at $\omega=\frac12$`, 'The derivative is zero there, but the point is a maximum.'],
+      [r`Yes, at $\omega=-1$`, 'This is the minimizer of the objective without noise.'],
+      ['No. A noisy objective never has a minimum', 'It has one whenever the noisy leading coefficient is positive.'],
+    ], quoted),
     mc('m5-m7', 'dpml', 'ch6:26,43', 'Which procedure is **output** perturbation?', 'Where is the noise added?', [
       [r`Find $\omega^*=\arg\min f(\omega)$, then release $\omega^*$ plus noise`, 'Correct. The noise is added to the trained parameter.'],
       [r`Add noise to the coefficients of $f$, then minimize`, 'This is objective perturbation, the functional mechanism in the lecture.'],
@@ -75,12 +79,12 @@ export const mock5: Exam = {
       ['$0.2$', 'The minimum would not protect the group that used $0.5$.'],
       ['$0.33$', 'The average is not a valid guarantee for the group that used $0.5$.'],
     ]),
-    mc('m5-m9', 'dpMech', 'a2:1;ch4:53', 'Salaries lie in $(0,\\ 900\\text{K}]$. Neighbors differ by **adding or removing** one person. What is the sensitivity of the total salary?', 'How much can one new person change the sum?', [
-      ['$900\\text{K}$', 'Correct. One person adds at most 900K.'],
+    mc('m5-m9', 'dpMech', 'a2:1;ch4:53', 'Given a dataset of salaries, and assume that all numbers are in the range (0,900K]. What is the sensitivity of the query "Sum of total salary"?', 'How much can one person change the sum?', [
+      ['$900\\text{K}$', 'Correct. One person changes the sum by at most 900K.'],
       ['$1$', 'This is the sensitivity of a COUNT.'],
       [r`$900\text{K}\cdot n$`, 'Only one person changes, not all $n$.'],
       ['$450\\text{K}$', 'Sensitivity is the largest change, not the average one.'],
-    ], { note: 'With replace-one neighbors the sensitivity is the range $b-a$. The salaries start at 0, so it is also (a supremum of) 900K.' }),
+    ], { ...quoted, note: 'The answer is the same whether neighbors differ by changing one record or by adding or removing one, because the salaries start at 0.' }),
     mc('m5-m10', 'anon', 'ch2:17', 'A released table has equivalence classes of size 2, 3 and 1. For which largest $k$ is it $k$-anonymous?', 'Look at the smallest class.', [
       ['$1$', 'Correct. The person in the class of size 1 is unique.'],
       ['$2$', 'The class of size 1 violates 2-anonymity. This is also the average size.'],

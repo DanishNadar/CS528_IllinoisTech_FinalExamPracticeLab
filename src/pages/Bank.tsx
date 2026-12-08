@@ -11,6 +11,7 @@ import { useStore } from '../lib/storage';
 
 const counts = [5, 10, 15, 20, 30];
 const rsaCount = 5;
+const quotedCount = bankQuestions.filter(q => q.origin).length;
 const rsaFamilies = families.filter(f => f.topic === 'rsa');
 
 interface ChipsProps<T extends string> { label: string; options: { id: T; name: string }[]; chosen: T[]; onChange: (chosen: T[]) => void }
@@ -45,12 +46,13 @@ function Generator() {
   const [count, setCount] = useState(10);
   const [mode, setMode] = useState<Mode>('practice');
   const [withMocks, setWithMocks] = useState(false);
-  const pool = useMemo(() => [...bankQuestions, ...(withMocks ? mocks.flatMap(m => m.questions) : [])], [withMocks]);
-  const unlimited = types.includes('written') && families.some(f => chosen.includes(f.topic));
+  const [onlyQuoted, setOnlyQuoted] = useState(false);
+  const pool = useMemo(() => [...bankQuestions, ...(withMocks ? mocks.flatMap(m => m.questions) : [])].filter(q => !onlyQuoted || q.origin), [withMocks, onlyQuoted]);
+  const unlimited = !onlyQuoted && types.includes('written') && families.some(f => chosen.includes(f.topic));
   const matching = pool.filter(q => chosen.includes(q.topic) && types.includes(q.type)).length;
   const start = () => {
     const title = chosen.length === 1 ? topics[chosen[0]].name : chosen.length === topicIds.length ? 'all topics' : `${chosen.length} topics`;
-    openDrill(`Practice: ${title}`, buildDrill({ topics: chosen, types, count, pool }), mode);
+    openDrill(`Practice: ${title}`, buildDrill({ topics: chosen, types, count, pool, familyIds: onlyQuoted ? [] : undefined }), mode);
   };
   return (
     <section className="card">
@@ -73,9 +75,10 @@ function Generator() {
         <label>Questions <select value={count} onChange={e => setCount(Number(e.target.value))}>{counts.map(c => <option key={c}>{c}</option>)}</select></label>
         <label>Mode <select value={mode} onChange={e => setMode(e.target.value as Mode)}><option value="practice">Practice: feedback after each question</option><option value="exam">Exam: feedback at the end</option></select></label>
       </div>
+      <label className="check"><input type="checkbox" checked={onlyQuoted} onChange={e => setOnlyQuoted(e.target.checked)} /> <span>Only questions and examples taken directly from the slides and assignments</span></label>
       <label className="check"><input type="checkbox" checked={withMocks} onChange={e => setWithMocks(e.target.checked)} /> <span>Include mock exam questions. Leave this off to keep the mocks unseen.</span></label>
       {!unlimited && matching === 0 && <p className="problem">No questions match. Choose at least one topic and one question type.</p>}
-      {!unlimited && matching > 0 && matching < count && <p className="note">Only {matching} questions match, so the session will be shorter. Add topics or written problems for more.</p>}
+      {!unlimited && matching > 0 && matching < count && <p className="note">Only {matching} questions match, so the session will be shorter. Add topics or question types for more.</p>}
       <div className="actions"><button className="primary" disabled={!unlimited && matching === 0} onClick={start}>Start session</button></div>
     </section>
   );
@@ -87,7 +90,7 @@ export function Bank() {
   return (
     <main className="page">
       <h1>Question bank</h1>
-      <p className="lead">{bankQuestions.length} fixed questions that are not in the mocks, plus {families.length} problem types that can be generated with new numbers.</p>
+      <p className="lead">{bankQuestions.length} fixed questions, including all {quotedCount} taken directly from the slides and assignments, plus {families.length} problem types that can be generated with new numbers.</p>
       <RsaDrill />
       <Generator />
       <section>

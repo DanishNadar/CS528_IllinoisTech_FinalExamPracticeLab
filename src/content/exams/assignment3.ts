@@ -5,12 +5,13 @@ import { int, mc, part, r, step, tf, written } from '../author';
 // Question wording and point values are copied from Assignment 3
 const statement = (
   n: number, topic: TopicId, refs: string, prompt: string, answer: boolean, why: string, hint: string, corrected?: string, note?: string,
-): TfQuestion => tf(`a3-t${n}`, topic, `a3:1;${refs}`, prompt, answer, why, hint, corrected, { points: 0.25, note });
+): TfQuestion => tf(`a3-t${n}`, topic, `a3:1;${refs}`, prompt, answer, why, hint, corrected, { points: 0.25, origin: 'verbatim', note });
 
-const choice = { points: 0.25 };
+const choice = { points: 0.25, origin: 'verbatim' } as const;
 
 export const assignment3: Exam = {
   id: 'a3',
+  kind: 'assignment',
   number: 'Assignment 3',
   title: 'Assignment 3 Practice',
   blurb: 'The exact questions from Assignment 3: nine true/false, five multiple choice, and Break The RSA.',
@@ -76,6 +77,6 @@ export const assignment3: Exam = {
       mistakes: [r`Solving $5d\equiv1\pmod{39}$, which gives $d=8$. The modulus for exponents is $\phi(N)=24$.`, 'Deciding that $d=5$ must be wrong because it equals $e$. Check it: $5\\cdot5=25\\equiv1\\pmod{24}$.', r`Writing only the final values. The assignment asks for detailed work, so show the factorization, $\phi(N)$, the inverse check and the power.`],
       transfer: 'The same five steps break any key with a small $N$. Use the RSA drill in the question bank for unlimited versions.',
       note: 'Partial credit splits the 5 points as $p$ 1, $q$ 1, $\\phi(N)$ 1 and $d$ 2. The assignment gives only the totals of 5 and 1.5.',
-    }), family: 'rsaBreak', params: { p: 3, q: 13, e: 5, M: 9 } },
+    }), origin: 'verbatim', family: 'rsaBreak', params: { p: 3, q: 13, e: 5, M: 9 } },
   ],
 };

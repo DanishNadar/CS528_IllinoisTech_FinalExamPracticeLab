@@ -4,8 +4,12 @@ import { fromFamily } from '../families';
 import { garbledChain, garbledCost, otProtocol, simulation } from '../families/mpc';
 import { rsaConfAuth } from '../families/rsa';
 
+// The question is quoted from the materials, and the answer choices were added
+const quoted = { origin: 'choices' } as const;
+
 export const mock3: Exam = {
   id: 'mock3',
+  kind: 'mock',
   number: 'Mock Final 3',
   title: 'Secure Computation Emphasis',
   blurb: 'Mostly Chapter 9: real and ideal worlds, oblivious transfer, garbled circuits and their cost, plus RSA with two services.',
@@ -24,12 +28,12 @@ export const mock3: Exam = {
     tf('m3-t11', 'dpml', 'ch6:17', "A trained model can leak whether a person's record was in the training data.", true, 'This is membership inference, one of the two leakage examples in the lecture. The other is data reconstruction.', 'Recall the attack that asks "was this person in the data?"'),
     tf('m3-t12', 'anon', 'ch2:45,56', 'If every equivalence class has at least $l$ distinct sensitive values, the table is also $l$-anonymous.', true, 'A class with $l$ distinct sensitive values must contain at least $l$ records.', 'How many rows are needed to hold $l$ different values?'),
 
-    mc('m3-m1', 'smc', 'ch9:29-30', 'In a simulation-based security proof, what must the simulator produce?', 'What is the simulator allowed to see?', [
-      ["A view that looks like the party's real view, using only that party's input and output", 'Correct. If this is possible, the real messages reveal nothing more than the ideal world does.'],
-      ["The other party's private input", 'If the simulator could find this, the protocol would not protect privacy.'],
-      ['A faster version of the protocol', 'A simulator is a proof tool, not an optimization.'],
-      ["A real view, using both parties' inputs", 'With both inputs the task is trivial and proves nothing about privacy.'],
-    ]),
+    mc('m3-m1', 'smc', 'ch9:29-30', 'How to argue that real protocol does not leak more useful information than ideal-world view?', 'What is a simulator allowed to see?', [
+      ["Simulate the party's real-world view, using only that party's input and output", 'Correct. If the simulation is indistinguishable from the real view, the real messages reveal nothing more than the ideal world does.'],
+      ["Compute the other party's private input from the messages", 'If this were possible, the protocol would not protect privacy.'],
+      ['Show that the protocol is as fast as a trusted party', 'Speed says nothing about what the messages reveal.'],
+      ["Simulate the real-world view, using both parties' inputs", 'With both inputs the task is trivial and proves nothing about privacy.'],
+    ], quoted),
     mc('m3-m2', 'garbled', 'ch9:46-50', 'An AND gate is garbled. Alice has $x=1$ and Bob has $y=0$. Which row can Bob decrypt?', 'Which two input labels does Bob hold?', [
       [r`$E_{k^1_x}(E_{k^0_y}(k^0_z))$`, r`Correct. Bob holds $k^1_x$ and $k^0_y$, and $1\wedge0=0$.`],
       [r`$E_{k^1_x}(E_{k^0_y}(k^1_z))$`, 'The input labels match, but the output is wrong. This row would belong to a different gate.'],
@@ -48,18 +52,18 @@ export const mock3: Exam = {
       ['160 encryptions and 40 OTs', 'OTs are counted per input, not per gate.'],
       ['48 encryptions and 160 OTs', 'This multiplies the number of inputs by 4. The factor 4 belongs to the gates.'],
     ], { note: "This is the lecture's simple count. If the garbler sends her own labels directly, only the evaluator's inputs need OT." }),
-    mc('m3-m5', 'smc', 'ch9:31-34', "Alice should privately receive a random bit, and Bob should learn nothing. In the proposed protocol, Alice draws $b'$, sends it to Bob and outputs $b'$. Why is it insecure?", "Compare Bob's view with Alice's output.", [
-      ["Bob's view contains Alice's output, which a simulator cannot reproduce", "Correct. In the ideal world the simulator knows nothing about Alice's bit."],
-      ["Alice's output is not uniformly random", "It is uniform, so the protocol is correct. The problem is what Bob sees."],
-      ['Bob does not output anything', 'Bob is supposed to output nothing, so this matches the functionality.'],
-      ['Semi-honest parties would refuse to send messages', 'Semi-honest parties follow the protocol.'],
-    ]),
-    mc('m3-m6', 'symAsym', 'ch7:42;ch8:7', "Alice encrypted a message with Bob's public key. Which key decrypts it?", 'The two keys of a pair undo each other.', [
-      ["Bob's private key", 'Correct. It is the other half of the same key pair.'],
-      ["Bob's public key", 'If the public key could decrypt, anyone could read the message.'],
-      ["Alice's private key", "This belongs to a different key pair."],
-      ["Alice's public key", "This belongs to a different key pair, and it is public."],
-    ]),
+    mc('m3-m5', 'smc', 'ch9:31-34', "The functionality $f$ gives Alice a random bit and gives Bob nothing. In the proposed protocol, Alice draws $b'$ randomly, sends $b'$ to Bob and outputs $b'$. Intuitively, does this protocol securely implement the desired functionality $f$?", "Compare Bob's view with Alice's output.", [
+      ["No. Bob's view contains Alice's output, which a simulator cannot reproduce", "Correct. In the ideal world the simulator knows nothing about Alice's bit."],
+      ["No. Alice's output is not uniformly random", "It is uniform, so the protocol is correct. The problem is what Bob sees."],
+      ['Yes. Bob outputs nothing, so he learns nothing', "Bob learns from the messages he receives, and he receives $b'$."],
+      ["Yes. Alice's output has the right distribution, and that is enough", 'That shows correctness only. Security also limits what Bob learns.'],
+    ], quoted),
+    mc('m3-m6', 'symAsym', 'ch8:2', 'Alice sends Bob $c=E(m,k)$, and Bob decrypts with the same key $k$. Can Bob send Alice the secret key over the net?', 'Eve sees everything that is sent.', [
+      ['No. Eve would read $k$ and could decrypt $c$', 'Correct. This is the key distribution problem of symmetric cryptography.'],
+      ['Yes. Eve does not know the algorithm $D$', 'The algorithms are assumed to be public. Only the key is secret.'],
+      ['Yes, if the key is longer than the message', 'Eve reads a long key as easily as a short one.'],
+      ['No. Only Alice is allowed to choose the key', 'It does not matter who chooses it. Sending it in the open is the problem.'],
+    ], quoted),
     mc('m3-m7', 'hashAuth', 'ch7:38;ch8:9', 'Why does Alice usually sign $h(P)$ instead of the whole message $P$?', 'Compare the lengths, and the speed of public-key operations.', [
       ['The hash is short, so the slow public-key operation is applied to less data', 'Correct. The lecture lists this as "faster digital signatures".'],
       ['The hash hides $P$ from Bob', 'Bob needs $P$ to check the signature, so it is sent along with it.'],

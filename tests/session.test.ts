@@ -13,7 +13,7 @@ const done = (session: Session, day = 1): Attempt => ({ ...finishSession(session
 
 describe('scoring a session', () => {
   it.each(exams.map(e => [e.id, e] as const))('%s: perfect answers earn full marks and blank answers earn none', (_, exam) => {
-    const total = exam.id === 'a3' ? 10 : 100;
+    const total = exam.kind === 'mock' ? 100 : exam.id === 'a3' ? 10 : exam.questions.reduce((sum, q) => sum + q.points, 0);
     const empty = startExam(exam, 'exam', null);
     const full = scoreSession(fill(empty));
     expect([full.earned, full.max, full.percent]).toEqual([total, total, 100]);
@@ -77,7 +77,15 @@ describe('drills', () => {
     expect(one.every(i => 'family' in i && i.family === 'rsaBreak')).toBe(true);
   });
   it('is shorter when too few questions match', () => {
-    expect(buildDrill({ topics: ['dh'], types: ['tf'], count: 30, pool: bankQuestions }, 1).length).toBe(2);
+    expect(buildDrill({ topics: ['dh'], types: ['tf'], count: 30, pool: bankQuestions }, 1).length).toBe(3);
+  });
+  it('can be limited to questions from the materials', () => {
+    const pool = bankQuestions.filter(q => q.origin);
+    const items = buildDrill({ topics: ['rsa', 'garbled'], types: ['tf', 'mc', 'written'], count: 30, pool, familyIds: [] }, 1);
+    expect(items.length).toBeGreaterThan(10);
+    for (const item of items) expect(resolveItem(item).origin).toBeTruthy();
+  });
+  it('is empty without topics', () => {
     expect(buildDrill({ topics: [], types: ['tf', 'written'], count: 5, pool: bankQuestions }, 1)).toEqual([]);
   });
   it('brings calculations back with new numbers and concepts unchanged', () => {
